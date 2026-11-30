@@ -84,6 +84,14 @@ catch, and the conventions the apps follow to avoid it.
   starts a new one. Catch `OCP\DB\Exception` with
   `getReason() === Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION`, bound the retries
   (e.g. 3), then let the error escape with nothing written.
+- **`IQueryBuilder::forUpdate()` throws on SQLite** ("Operation 'FOR UPDATE' is not
+  supported by platform"): Nextcloud passes it straight to Doctrine, whose SQLite
+  platform has no `FOR UPDATE` SQL (`SqlitePlatform::createSelectSQLBuilder()`), so
+  the request answers 500. Call it only when
+  `getDatabaseProvider() !== IDBConnection::PLATFORM_SQLITE`, as core's
+  `OC\Files\Cache\Propagator` does; on SQLite the transaction alone serves, as the
+  database has a single writer. Unit tests that mock the mapper can't see this, and
+  CI's PHPUnit job runs on SQLite, so test the condition in a mapper test.
 - **Atomic counter without a transaction:** `UPDATE … SET value = value + :delta`
   first; with no row, insert; on a unique violation (another request inserted it)
   run the update again.

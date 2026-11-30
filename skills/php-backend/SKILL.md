@@ -30,6 +30,7 @@ The rules most often broken (details and reasons in the guide):
   matches the physical column (integer flags, not `Types::BOOLEAN`).
 - **On PostgreSQL a unique violation aborts the transaction**: catch-and-retry
   writes run outside one.
+- **`forUpdate()` throws on SQLite**: skip it there (`PLATFORM_SQLITE`), as core does.
 - **Settings panels** call both `Util::addScript()` and `Util::addStyle()`.
 - **Public OCS endpoints** (`#[PublicPage]`): default the format to JSON (OCS
   answers XML to `Accept: */*`), check the owner and the app yourself, throttle
