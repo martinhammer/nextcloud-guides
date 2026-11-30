@@ -239,8 +239,10 @@ CSS doesn't have to outrank `NcActions`' scoped rules.
 - Wrap hover styling in `@media (hover: hover)`: a touch screen keeps `:hover` on the
   last tapped element, which reads as a selection.
 - Under `@media (hover: none)`, show what hover would reveal (e.g. a note button)
-  and hide what fingers can't use: phone browsers don't start HTML drag and drop, so
-  hide drag handles and offer Move up/down in a menu.
+  and hide what fingers can't use. Phone browsers don't start native HTML drag and
+  drop from a finger, so a native drag handle goes there; Sortable.js drags by
+  finger itself, so its handles stay (`vue-frontend`, "Reorderable lists"). Either
+  way, offer Move up/down in a menu for the keyboard.
 
 ## Global CSS collisions
 

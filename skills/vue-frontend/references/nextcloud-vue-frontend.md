@@ -125,6 +125,42 @@ don't catch, and the conventions the apps follow.
   whenever a control moves between layouts (wide toolbar, compact toolbar,
   navigation).
 
+## Reorderable lists
+
+- **Drag to reorder with Sortable.js through `@vueuse/integrations/useSortable`**,
+  as server does: Dashboard's panels
+  ([`DashboardApp.vue`](https://github.com/nextcloud/server/blob/master/apps/dashboard/src/DashboardApp.vue),
+  `handle: '.panel--header'`) and Theming's app order
+  ([`AppOrderSelector.vue`](https://github.com/nextcloud/server/blob/master/apps/theming/src/components/AppOrderSelector.vue)).
+  Server pins `@vueuse/integrations` to the same major as `@vueuse/core`, which
+  `@nextcloud/vue` already brings; match its version so npm doesn't nest a second
+  copy. `sortablejs` ships no types: add `@types/sortablejs` as a dev dependency
+  for `vue-tsc`. Calendar's calendar list uses `vuedraggable` (also Sortable.js),
+  which has had no release since 2021.
+- **Start a drag only on a handle** (`handle: '.class'`; in a CSS module,
+  `useCssModule()` gives the hashed name) so the row keeps its click, and pass
+  `watchElement: true` when the list sits under a `v-if`. Fade the placeholder
+  through `.sortable-ghost` (Dashboard: `opacity`).
+- **Let the save decide the order.** By default `useSortable` puts the moved node
+  back and splices the array on the next tick. To save first or undo a refused
+  save, override `onUpdate`: `removeNode(item)`, `insertNodeAt(from, item,
+  oldIndex)` (both exported by the same module), then call your own move
+  `(oldIndex, newIndex)`, so Vue alone renders the order.
+- **Keep the handle on touchscreens.** Sortable.js drags by finger itself: on
+  Chrome for Android and iOS it never uses native drag and drop
+  (`supportDraggable`), and it follows a touch with its own move handlers in every
+  browser (`if (!this.nativeDraggable || touch)` in `_triggerDragStart`). A handle
+  wrapping `NcIconSvgWrapper` is already a `--default-clickable-area` square (the
+  wrapper's own `min-width`/`min-height`). Dashboard and Calendar add `delay: 500,
+  delayOnTouchOnly: true`, which matters when the whole row drags (Calendar); with
+  a handle, a scroll elsewhere on the row can't start a drag, so add the delay
+  (or `touchStartThreshold`) only if scrolling past the handle picks rows up.
+- **Also offer Move up / Move down** (in the row's actions menu, or buttons as in
+  Theming's [`AppOrderSelectorElement.vue`](https://github.com/nextcloud/server/blob/master/apps/theming/src/components/AppOrderSelectorElement.vue)):
+  the keyboard's way to reorder, and an alternative to dragging on touch.
+- Sources: nextcloud/server 210c6b5 (2026-10-25), `@vueuse/integrations` 15.0.0,
+  Sortable.js 1.15.7, nextcloud/calendar 7460223 (2026-11-26); read 2026-11-28.
+
 ## Dialogs, toasts, native UI
 
 - **Only toolkit UI**: `@nextcloud/vue` components; `NcDialog` (with `NcButton`s in
