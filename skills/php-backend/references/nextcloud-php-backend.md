@@ -263,5 +263,8 @@ not by sniffing versions or probing for 404s.
   server's bootstrap, so `OCP\*` are the real classes. A test that passes in only one
   mode is a broken test.
 - **Keep parsing and domain logic free of OCP types** so it is testable with no stubs.
-- Run one test file:
-  `vendor-bin/phpunit/vendor/bin/phpunit tests/unit/<Path>Test.php -c tests/phpunit.xml`.
+- Run one test file: `vendor/bin/phpunit tests/unit/<Path>Test.php -c tests/phpunit.xml`.
+  That works with `bamarni/composer-bin-plugin` 1.x, where `bin-links` is on by
+  default. With `bin-links` off (the 2.x default), call
+  `vendor-bin/phpunit/vendor/phpunit/phpunit/phpunit` instead.
+  `vendor-bin/phpunit/vendor/bin/` does not exist in either case.
