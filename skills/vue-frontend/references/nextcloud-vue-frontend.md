@@ -5,7 +5,7 @@ don't catch, and the conventions the apps follow.
 
 - **Applies to:** Vue 3 + TypeScript frontends on `@nextcloud/vue` 9 (written against
   9.13–9.14), `@nextcloud/dialogs` 8, `@nextcloud/vite-config`, built by Vite
-- **Sources:** problems hit in production apps (2026-09 to 2026-11). Library behaviour
+- **Sources:** problems hit in production apps (2026-09 to 2026-12). Library behaviour
   can change with any release: when an item stops being true, update it here.
 
 ---
@@ -36,11 +36,33 @@ don't catch, and the conventions the apps follow.
   and size its container. Its list keeps vue-select's 160px minimum
   (`--vs-dropdown-min-width`) and is mounted on `<body>`; remove the minimum with a
   global rule on `.nc-select__dropdown.vs__dropdown-menu`.
+- **`NcSelect` and the field components both keep 6px above their box** for the
+  label that sits on its border (`.nc-select.v-select.select { margin: 6px 0 … }`,
+  `.input-field { margin-block-start: 6px }`, 9.14.1). Setting the select's margin
+  to 0 while resizing it lifts its box 6px above a text field beside it; keep
+  `margin: 6px 0 0` and let the grid or flex gap space the rows.
+- **An inline `NcIconSvgWrapper` sits low in text.** With `inline`, the library sets
+  `vertical-align: text-bottom` (`.icon-vue.icon-vue--inline` plus its scope
+  attribute, 0,3,0, 9.14.1), so a single-class override loses. Measured in Chromium,
+  a 12px icon in 15px text is 3px below the capitals' centre; `middle` still leaves
+  it 1px low. Centre it on the capitals, about 0.35em above the baseline, and
+  outrank the rule:
+  `.x.x:global(.icon-vue.icon-vue--inline) { vertical-align: calc(0.35em - 6px) }`
+  (half the icon's size: 6px for 12px, 7px for 14px, 8px for 16px). Within 0.25px
+  at all three sizes.
 - **`NcDateTimePickerNative` renders an `NcInputField` since 9.10**, whose root is
   `width: 100%` and claims a whole flex row. Wrap it in a fixed-width element; a class
   on the component itself loses to the scoped rule.
-- **`NcTextField` shows its label inside the empty field**, so a placeholder never
-  shows: put "(optional)" in the label.
+- **`NcTextField` shows its label inside the empty field** and its placeholder
+  only on focus (9.14.1): put "(optional)" in the label.
+- **An `NcInputField` in error doesn't pad for its error icon** (only for `success`
+  or a trailing button, 9.14.1), so a right-aligned number runs under it:
+  `.x.x:global(.input-field--error) { --input-padding-end:
+  calc(var(--default-clickable-area) - var(--default-grid-baseline)) }`.
+- **A disabled `NcSelect` only greys its text**, while a disabled field fades
+  (opacity 0.4, saturate 0.4; 9.14.1). Side by side, fade the select too:
+  `.x:global(.nc-select.v-select.select.vs--disabled) { opacity: 0.4; filter:
+  saturate(0.4) }`.
 - **`NcTextArea` doesn't grow with its text**; set its height from `scrollHeight` on
   input.
 - **No Tooltip directive in v9**: icon-only buttons carry a native `title` with the
